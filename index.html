@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack | Personal Finance</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">F</div>
+                <span>FinTrack</span>
+            </div>
+
+            <p class="nav-label">MENU</p>
+
+            <nav>
+                <a href="#overview" class="nav-link active">▦ <span>Overview</span></a>
+                <a href="#analytics" class="nav-link">▤ <span>Analytics</span></a>
+                <a href="#budgets" class="nav-link">◈ <span>Budgets</span></a>
+                <a href="#recurring" class="nav-link">↻ <span>Recurring</span></a>
+                <a href="#transactions" class="nav-link">⇄ <span>Transactions</span></a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="account-card" id="accountCard">
+                    <div class="account-info">
+                        <strong id="accountName">Guest</strong>
+                        <span id="accountMeta">Not signed in</span>
+                    </div>
+                    <button type="button" class="secondary-btn full-btn" id="authActionBtn">
+                        Sign in
+                    </button>
+                </div>
+
+                <div class="sidebar-note">
+                    <div class="note-icon">✦</div>
+                    <strong>Smart money habits</strong>
+                    <p>Track your spending and reach your financial goals.</p>
+                </div>
+                <p class="sidebar-footer">PERSONAL FINANCE MANAGER</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <div class="server-banner hidden" id="fileOriginBanner">
+                <div>
+                    <strong>Open via local server</strong>
+                    <span>Run <code>python3 app.py</code> and visit <code>http://127.0.0.1:8000</code> to save data and sign in.</span>
+                </div>
+                <a class="primary-btn" href="http://127.0.0.1:8000">Open App</a>
+            </div>
+
+            <header class="topbar">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Welcome back! Here's your financial overview.</p>
+                </div>
+
+                <div class="top-actions">
+                    <span class="today-date" id="todayDate"></span>
+                    <button class="add-btn" id="openTransaction">
+                        + Add Transaction
+                    </button>
+                </div>
+            </header>
+
+            <!-- OVERVIEW -->
+            <section id="overview">
+                <div class="summary-grid">
+
+                    <div class="summary-card balance-card">
+                        <div class="card-top">
+                            <span>Available Balance</span>
+                            <span class="card-icon">◉</span>
+                        </div>
+                        <h2 id="balance">₹0</h2>
+                        <p>Your current balance</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-top">
+                            <span>Total Income</span>
+                            <span class="card-icon green">↗</span>
+                        </div>
+                        <h2 id="income">₹0</h2>
+                        <p>All recorded income</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-top">
+                            <span>Total Expenses</span>
+                            <span class="card-icon red">↘</span>
+                        </div>
+                        <h2 id="expenses">₹0</h2>
+                        <p>All recorded expenses</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-top">
+                            <span>Spent This Month</span>
+                            <span class="card-icon purple">▤</span>
+                        </div>
+                        <h2 id="monthlySpent">₹0</h2>
+                        <p>Current month's expenses</p>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ANALYTICS WITHOUT PIE CHART -->
+            <section class="panel" id="analytics">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Monthly Spending Summary</h2>
+                        <p>See where your money goes each month.</p>
+                    </div>
+
+                    <input type="month" id="monthFilter">
+                </div>
+
+                <div class="category-summary">
+
+                    <div class="analytics-kpis">
+                        <div class="total-spending">
+                            <span>Total Spending</span>
+                            <div class="kpi-value-row">
+                                <h2 id="categoryTotal">₹0</h2>
+                                <span class="delta-badge hidden" id="spendingDelta"></span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-mini">
+                            <span>Monthly Income</span>
+                            <strong id="analyticsIncome">₹0</strong>
+                        </div>
+
+                        <div class="kpi-mini">
+                            <span>Net Savings</span>
+                            <strong id="analyticsSavings">₹0</strong>
+                        </div>
+
+                        <div class="kpi-mini">
+                            <span>Savings Rate</span>
+                            <strong id="analyticsSavingsRate">—</strong>
+                        </div>
+                    </div>
+
+                    <div class="analytics-split">
+                        <div>
+                            <h3 class="subpanel-title">By Category</h3>
+                            <p class="subpanel-hint">Click a category to filter transactions</p>
+                            <div id="categoryBreakdown"></div>
+                        </div>
+
+                        <div>
+                            <div class="trend-header">
+                                <h3 class="subpanel-title">6-Month Cashflow</h3>
+                                <div class="trend-legend">
+                                    <span><i class="legend-dot income"></i>Income</span>
+                                    <span><i class="legend-dot expense"></i>Expenses</span>
+                                </div>
+                            </div>
+                            <div id="cashflowTrend" class="trend-chart"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- BUDGETS -->
+            <section class="panel" id="budgets">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Category Budgets</h2>
+                        <p>Manage your monthly spending limits.</p>
+                    </div>
+                    <span class="budget-summary-pill hidden" id="budgetOverviewPill"></span>
+                </div>
+
+                <form id="budgetForm" class="budget-form">
+
+                    <div class="form-group">
+                        <label for="budgetCategory">Category</label>
+                        <input id="budgetCategory" type="text" list="categoryOptions" placeholder="e.g. Food" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="budgetAmount">Monthly Limit (₹)</label>
+                        <input id="budgetAmount" type="number" min="0.01" step="0.01" placeholder="5000" required>
+                    </div>
+
+                    <button class="primary-btn" type="submit" id="budgetSubmit">
+                        Set Budget
+                    </button>
+
+                    <button class="secondary-btn hidden" type="button" id="cancelBudget">
+                        Cancel
+                    </button>
+
+                </form>
+
+                <div id="budgetList" class="budget-grid"></div>
+
+            </section>
+
+            <!-- RECURRING TRANSACTIONS -->
+            <section class="panel" id="recurring">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Recurring Transactions</h2>
+                        <p>Automate monthly or weekly bills and salary entries.</p>
+                    </div>
+                </div>
+
+                <form id="recurringForm" class="recurring-form">
+
+                    <div class="form-group">
+                        <label for="recurringDescription">Description</label>
+                        <input id="recurringDescription" type="text" placeholder="e.g. House Rent" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recurringAmount">Amount (₹)</label>
+                        <input id="recurringAmount" type="number" min="0.01" step="0.01" placeholder="12000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recurringCategory">Category</label>
+                        <input id="recurringCategory" type="text" list="categoryOptions" placeholder="e.g. Bills" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recurringType">Type</label>
+                        <select id="recurringType">
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recurringFrequency">Frequency</label>
+                        <select id="recurringFrequency">
+                            <option value="monthly">Monthly</option>
+                            <option value="weekly">Weekly</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recurringNextDate">Next Date</label>
+                        <input id="recurringNextDate" type="date" required>
+                    </div>
+
+                    <button class="primary-btn" type="submit" id="recurringSubmit">
+                        Add Rule
+                    </button>
+
+                </form>
+
+                <div id="recurringList" class="recurring-grid"></div>
+
+            </section>
+
+            <!-- TRANSACTIONS -->
+            <section class="panel" id="transactions">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Recent Transactions</h2>
+                        <p>Review your income and expenses.</p>
+                    </div>
+
+                    <div class="table-actions">
+                        <input type="search" id="searchInput" placeholder="Search...">
+
+                        <select id="categoryFilter" aria-label="Filter by category">
+                            <option value="">All Categories</option>
+                        </select>
+
+                        <select id="typeFilter" aria-label="Filter by type">
+                            <option value="">All Types</option>
+                            <option value="expense">Expenses</option>
+                            <option value="income">Income</option>
+                        </select>
+
+                        <input type="month" id="txMonthFilter" aria-label="Filter by month">
+
+                        <button class="secondary-btn hidden" type="button" id="clearFiltersBtn">
+                            Reset
+                        </button>
+
+                        <button class="secondary-btn" id="exportBtn">
+                            Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="transactionList"></tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <footer class="page-footer">
+                FinTrack · Personal Finance Dashboard
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- ADD TRANSACTION MODAL -->
+    <div class="modal" id="transactionModal">
+
+        <div class="modal-box">
+
+            <div class="modal-heading">
+                <div>
+                    <h2 id="transactionModalTitle">Add Transaction</h2>
+                    <p id="transactionModalSubtitle">Enter your income or expense details.</p>
+                </div>
+
+                <button class="close-btn" id="closeModal">×</button>
+            </div>
+
+            <form id="transactionForm">
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <input id="description" type="text" placeholder="e.g. Grocery shopping" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">Amount (₹)</label>
+                    <input id="amount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <input id="category" type="text" list="categoryOptions" placeholder="e.g. Food" required>
+                </div>
+
+                <datalist id="categoryOptions">
+                    <option value="Salary">
+                    <option value="Food">
+                    <option value="Shopping">
+                    <option value="Transport">
+                    <option value="Entertainment">
+                    <option value="Bills">
+                    <option value="Education">
+                    <option value="Health">
+                    <option value="Other">
+                </datalist>
+
+                <div class="form-group">
+                    <label for="type">Transaction Type</label>
+                    <select id="type">
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input id="date" type="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Notes (optional)</label>
+                    <input id="notes" type="text" maxlength="300" placeholder="e.g. Paid via UPI">
+                </div>
+
+                <button type="submit" class="primary-btn full-btn" id="transactionSubmitBtn">
+                    Save Transaction
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- ACCOUNT MODAL -->
+    <div class="modal" id="authModal">
+        <div class="modal-box">
+            <div class="modal-heading">
+                <div>
+                    <h2 id="authModalTitle">Sign in</h2>
+                    <p id="authModalSubtitle">Access your saved transactions and budgets.</p>
+                </div>
+                <button class="close-btn" id="closeAuthModal">×</button>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="tabLogin">Sign in</button>
+                <button type="button" class="auth-tab" id="tabRegister">Create account</button>
+            </div>
+
+            <form id="authForm">
+                <div class="form-group hidden" id="authNameGroup">
+                    <label for="authName">Full Name</label>
+                    <input id="authName" type="text" maxlength="80" placeholder="Your name">
+                </div>
+
+                <div class="form-group">
+                    <label for="authEmail">Email</label>
+                    <input id="authEmail" type="email" placeholder="you@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="authPassword">Password</label>
+                    <input id="authPassword" type="password" minlength="6" placeholder="At least 6 characters" required>
+                </div>
+
+                <p class="form-error hidden" id="authError"></p>
+
+                <button type="submit" class="primary-btn full-btn" id="authSubmitBtn">
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <script src="action.js"></script>
+</body>
+
+</html>
